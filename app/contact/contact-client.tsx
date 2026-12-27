@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
@@ -16,20 +16,23 @@ interface FormData {
   category: string
   other_category?: string
   message: string
+  website: string
 }
 
 const categories = [
-  'WEB DEVELOPMENT',
-  'MACHINE LEARNING',
-  'MOBILE APP DEV',
-  'DEVOPS & INFRASTRUCTURE',
-  'CONSULTING',
-  'OTHER',
+  { value: 'DATA SCIENCE.AI AND ML', label: 'DATA SCIENCE, AI & ML' },
+  { value: 'WEB DEVELOPMENT', label: 'WEB DEVELOPMENT' },
+  { value: 'MOBILE DEVELOPMENT', label: 'MOBILE DEVELOPMENT' },
+  { value: 'CYBERSECURITY', label: 'CYBERSECURITY' },
+  { value: 'CLOUD COMPUTING', label: 'CLOUD COMPUTING' },
+  { value: 'GAME DEVELOPMENT', label: 'GAME DEVELOPMENT' },
+  { value: 'OTHER', label: 'OTHER' },
 ]
 
 export default function ContactClient() {
   const dispatch = useAppDispatch()
   const { loading, submitted, error } = useAppSelector(state => state.contact)
+  const submittingRef = useRef(false)
   
   const [formData, setFormData] = useState<FormData>({
     name: '',
@@ -37,6 +40,7 @@ export default function ContactClient() {
     category: 'WEB DEVELOPMENT',
     other_category: '',
     message: '',
+    website: '',
   })
 
   const [showSuccessMessage, setShowSuccessMessage] = useState(false)
@@ -63,28 +67,32 @@ export default function ContactClient() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (loading || submitted || submittingRef.current) return
+    submittingRef.current = true
     
-    // Prepare form data
     const submitData = {
       name: formData.name,
       email: formData.email,
       category: formData.category,
       message: formData.message,
       ...(formData.category === 'OTHER' && formData.other_category && { other_category: formData.other_category }),
+      website: formData.website,
     }
 
-    // Dispatch the contact form submission
-    dispatch(submitContactForm(submitData) as any)
-
-    // Reset form on successful submission
-    if (!error) {
-      setFormData({
-        name: '',
-        email: '',
-        category: 'WEB DEVELOPMENT',
-        other_category: '',
-        message: '',
-      })
+    try {
+      const wasSent = await dispatch(submitContactForm(submitData) as any)
+      if (wasSent) {
+        setFormData({
+          name: '',
+          email: '',
+          category: 'WEB DEVELOPMENT',
+          other_category: '',
+          message: '',
+          website: '',
+        })
+      }
+    } finally {
+      submittingRef.current = false
     }
   }
 
@@ -134,6 +142,8 @@ export default function ContactClient() {
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
+                role="status"
+                aria-live="polite"
                 className="mb-6 border-2 border-[#ea580c] bg-[#ea580c]/10 p-4 flex items-start gap-3"
               >
                 <CheckCircle size={16} className="text-[#ea580c] flex-shrink-0 mt-0.5" />
@@ -151,6 +161,7 @@ export default function ContactClient() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
+                role="alert"
                 className="mb-6 border-2 border-red-500 bg-red-500/10 p-4 flex items-start gap-3"
               >
                 <AlertCircle size={16} className="text-red-500 flex-shrink-0 mt-0.5" />
@@ -166,13 +177,15 @@ export default function ContactClient() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
+                role="status"
+                aria-live="polite"
                 className="mb-6 border-2 border-[#ea580c] bg-[#ea580c]/10 p-4 flex items-start gap-3"
               >
                 <Loader2 size={16} className="text-[#ea580c] flex-shrink-0 mt-0.5 animate-spin" />
                 <div>
                   <p className="text-xs font-mono font-bold text-[#ea580c] uppercase">Sending</p>
                   <p className="text-xs font-mono text-muted-foreground mt-1">
-                    Please wait while we submit your message...
+                    Please wait while your message is being sent.
                   </p>
                 </div>
               </motion.div>
@@ -225,9 +238,9 @@ export default function ContactClient() {
                   disabled={loading}
                   className="w-full border border-foreground bg-background text-foreground p-2 text-xs font-mono focus:outline-none focus:border-[#ea580c] transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
+                  {categories.map((category) => (
+                    <option key={category.value} value={category.value}>
+                      {category.label}
                     </option>
                   ))}
                 </select>
@@ -273,6 +286,19 @@ export default function ContactClient() {
                 />
               </div>
 
+              <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+                <label htmlFor="website">Leave this field empty</label>
+                <input
+                  id="website"
+                  type="text"
+                  name="website"
+                  value={formData.website}
+                  onChange={handleInputChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
               {/* Submit Button */}
               <motion.button
                 whileHover={!loading ? { scale: 1.02 } : {}}
@@ -288,7 +314,7 @@ export default function ContactClient() {
                   )}
                 </span>
                 <span className="flex-1 py-2.5">
-                  {loading ? 'Sending...' : submitted ? 'Message Sent!' : 'Send Message'}
+                  {loading ? 'Sending…' : submitted ? 'Message Sent!' : 'Send Message'}
                 </span>
               </motion.button>
             </form>

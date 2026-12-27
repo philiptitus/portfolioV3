@@ -220,7 +220,7 @@ export interface ChatbotState {
   error: string | null;
   sessionId: string | null;
   sessionExpiry: string | null;
-  cacheStatus: 'hit' | 'miss' | 'refreshed' | null;
+  cacheStatus: 'hit' | 'miss' | 'refreshed' | 'bypassed' | null;
 }
 
 export interface ContactState {
