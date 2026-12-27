@@ -1,4 +1,5 @@
 import { Dispatch } from 'redux';
+import axios from 'axios';
 import api from '@/lib/api';
 import { API_ENDPOINTS, PORTFOLIO_ACTIONS, BLOG_ACTIONS, CERTIFICATE_ACTIONS, AWARD_ACTIONS, JOB_ACTIONS, DASHBOARD_ACTIONS, CHATBOT_ACTIONS, CONTACT_ACTIONS } from './constants';
 import { Portfolio, PortfolioDetail, Blog, BlogDetail, Certificate, CertificateDetail, Award, AwardDetail, Job, JobDetail, DashboardData, ChatMessage, ApiResponse } from './types';
@@ -372,7 +373,28 @@ export interface ContactFormData {
   category: string;
   other_category?: string;
   message: string;
+  website?: string;
 }
+
+const getContactErrorMessage = (error: unknown): string => {
+  if (axios.isAxiosError(error)) {
+    const data: unknown = error.response?.data;
+    if (data && typeof data === 'object') {
+      if ('detail' in data && typeof data.detail === 'string') {
+        return data.detail;
+      }
+
+      const fieldError = Object.values(data).find(
+        (value) => Array.isArray(value) && typeof value[0] === 'string'
+      );
+      if (Array.isArray(fieldError)) {
+        return fieldError[0];
+      }
+    }
+  }
+
+  return 'Your message could not be sent. Please try again or email hi@filipio.com directly.';
+};
 
 export const submitContactForm = (data: ContactFormData) => async (dispatch: Dispatch) => {
   dispatch({ type: CONTACT_ACTIONS.SUBMIT_CONTACT_REQUEST });
@@ -381,11 +403,13 @@ export const submitContactForm = (data: ContactFormData) => async (dispatch: Dis
     dispatch({
       type: CONTACT_ACTIONS.SUBMIT_CONTACT_SUCCESS,
     });
-  } catch (error: any) {
+    return true;
+  } catch (error: unknown) {
     dispatch({
       type: CONTACT_ACTIONS.SUBMIT_CONTACT_ERROR,
-      payload: error.message || 'Failed to submit contact form',
+      payload: getContactErrorMessage(error),
     });
+    return false;
   }
 };
 

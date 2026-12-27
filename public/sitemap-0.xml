@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-<url><loc>https://filipio.com/about</loc><lastmod>2026-05-31T21:48:34.127Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-<url><loc>https://filipio.com/awards</loc><lastmod>2026-05-31T21:48:34.129Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-<url><loc>https://filipio.com/blog</loc><lastmod>2026-05-31T21:48:34.129Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-<url><loc>https://filipio.com/certifications</loc><lastmod>2026-05-31T21:48:34.129Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-<url><loc>https://filipio.com/contact</loc><lastmod>2026-05-31T21:48:34.129Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-<url><loc>https://filipio.com/experience</loc><lastmod>2026-05-31T21:48:34.129Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-<url><loc>https://filipio.com</loc><lastmod>2026-05-31T21:48:34.129Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-<url><loc>https://filipio.com/portfolio</loc><lastmod>2026-05-31T21:48:34.129Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/about</loc><lastmod>2026-12-27T20:59:19.339Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/awards</loc><lastmod>2026-12-27T20:59:19.341Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog</loc><lastmod>2026-12-27T20:59:19.341Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/certifications</loc><lastmod>2026-12-27T20:59:19.341Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/contact</loc><lastmod>2026-12-27T20:59:19.341Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/experience</loc><lastmod>2026-12-27T20:59:19.341Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/portfolio</loc><lastmod>2026-12-27T20:59:19.341Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/building-the-blogger-agent-adk-and-google-cloud</loc><lastmod>2026-10-27T18:43:01.094551Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/deploying-google-adk-agents</loc><lastmod>2026-01-24T17:21:07.318000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/build-a-serveless-backend</loc><lastmod>2026-01-18T17:14:02.047000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/how-i-integrated-redis-caching-into-my-django-portfolio</loc><lastmod>2025-12-02T19:23:06.851000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/deploying-django-on-vercel</loc><lastmod>2025-07-08T11:57:29.229000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/connecting-namecheap-domain-to-vercel</loc><lastmod>2025-06-13T09:55:23.917000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/deploying-on-aws-elastic-bean-stalk</loc><lastmod>2025-04-17T15:03:40.077000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/setting-up-a-cicd-pipeline</loc><lastmod>2025-02-15T17:45:35.405000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/shifting-from-one-database-to-another</loc><lastmod>2024-11-22T15:05:05.201000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/how-to-set-up-ssl-for-your-ec2-app-with-nginx-and-certbot</loc><lastmod>2024-11-18T11:06:44.561000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/first-steps-to-take-after-starting-your-ec2-instance</loc><lastmod>2024-11-17T11:08:04.769000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/how-to-scrape-instagram-data</loc><lastmod>2024-10-25T17:39:40.621000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/rate-limits-with-django</loc><lastmod>2024-10-25T17:39:40.603000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://filipio.com/blog/what-is-the-cloud</loc><lastmod>2024-10-25T17:39:40.578000Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 </urlset>
