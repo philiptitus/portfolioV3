@@ -53,7 +53,7 @@ npm install
 Create a `.env.local` file in the root of the frontend directory:
 
 ```env
-NEXT_PUBLIC_LOCAL_URL=http://127.0.0.1:8000/api/
+BACKEND_URL=http://127.0.0.1:8000
 ```
 
 ### 4. Development

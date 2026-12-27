@@ -1,20 +1,68 @@
 "use client"
 
-import { TerminalCard } from "@/components/bento/terminal-card"
 import { PortfolioShowcase } from "@/components/portfolio-showcase"
 import { motion } from "framer-motion"
 import { Portfolio } from "@/store/types"
+import { SectionErrorState, SectionLoadingHint } from "@/components/home-section-state"
 
 const ease = [0.22, 1, 0.36, 1] as const
 
 interface FeatureGridProps {
   projects: Portfolio[]
+  loading: boolean
+  error: boolean
+  waking: boolean
+  onRetry: () => void
   onPortfolioClick?: (project: Portfolio) => void
 }
 
-export function FeatureGrid({ projects, onPortfolioClick }: FeatureGridProps) {
+function ProjectStats({ projects }: { projects: Portfolio[] | null }) {
+  const stats = [
+    { label: "Projects", value: projects ? String(projects.length) : "—" },
+    { label: "Featured", value: projects ? String(projects.filter((project) => project.featured).length) : "—" },
+    { label: "Live", value: projects ? String(projects.filter((project) => project.is_live).length) : "—" },
+  ]
+
   return (
-    <section className="w-full px-6 py-20 lg:px-12">
+    <div className="mt-6 grid grid-cols-3 gap-4 border-2 border-foreground p-4 text-center">
+      {stats.map((stat) => (
+        <div key={stat.label}>
+          <p className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground font-mono">{stat.label}</p>
+          <p className="text-2xl font-mono font-bold text-foreground">{stat.value}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function ProjectSkeleton() {
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-hidden="true">
+        {Array.from({ length: 2 }).map((_, index) => (
+          <div key={index} className="h-64 animate-pulse border-2 border-foreground bg-foreground/5" />
+        ))}
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3" aria-hidden="true">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div key={index} className="h-64 animate-pulse border-2 border-foreground bg-foreground/5" />
+        ))}
+      </div>
+      <ProjectStats projects={null} />
+    </>
+  )
+}
+
+export function FeatureGrid({
+  projects,
+  loading,
+  error,
+  waking,
+  onRetry,
+  onPortfolioClick,
+}: FeatureGridProps) {
+  return (
+    <section id="projects" className="w-full px-6 py-20 lg:px-12">
       {/* Section label */}
       <motion.div
         initial={{ opacity: 0, x: -20 }}
@@ -24,13 +72,22 @@ export function FeatureGrid({ projects, onPortfolioClick }: FeatureGridProps) {
         className="flex items-center gap-4 mb-8"
       >
         <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground">
-          {"// SECTION: PORTFOLIO_CORE"}
+          {"// SECTION: PROJECTS"}
         </span>
         <div className="flex-1 border-t border-border" />
-        <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground">004</span>
+        <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground">02</span>
       </motion.div>
 
-      {/* Portfolio Projects Grid */}
+      <div className="mb-8">
+        <h2 className="text-2xl lg:text-3xl font-mono font-bold uppercase tracking-tight">
+          Selected <span className="text-[#ea580c]">Projects</span>
+        </h2>
+        <p className="mt-3 max-w-xl text-xs lg:text-sm font-mono text-muted-foreground">
+          A selection of products, platforms, and experiments built to solve real problems.
+        </p>
+      </div>
+
+      {/* Project data */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -38,55 +95,19 @@ export function FeatureGrid({ projects, onPortfolioClick }: FeatureGridProps) {
         transition={{ duration: 0.6, ease }}
         className="mb-12"
       >
-        <PortfolioShowcase projects={projects} onProjectClick={onPortfolioClick} />
-      </motion.div>
-
-      {/* Interactive Section with Terminal Chat */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, delay: 0.1, ease }}
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-2 border-2 border-foreground gap-0">
-          {/* Terminal - AI Chatbot */}
-          <div className="border-b-2 lg:border-b-0 lg:border-r-2 border-foreground h-[480px]">
-            <TerminalCard />
-          </div>
-
-          {/* Info section */}
-          <div className="p-6 lg:p-8 flex flex-col justify-center">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2, duration: 0.5, ease }}
-              className="space-y-4"
-            >
-              <h3 className="text-lg lg:text-xl font-mono font-bold uppercase tracking-tight text-balance">
-                Ready to collaborate?
-              </h3>
-              <p className="text-xs lg:text-sm font-mono text-muted-foreground leading-relaxed">
-                I am available for consulting, full-stack development, ML engineering, and specialized work. Let's build something amazing together.
-              </p>
-              <div className="pt-4 border-t-2 border-foreground">
-                <p className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground font-mono mb-3">
-                  Available for
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {["Contracts", "Freelance", "Full-time", "Consulting"].map((item) => (
-                    <span
-                      key={item}
-                      className="text-[10px] tracking-widest uppercase px-3 py-1.5 border border-foreground/50 font-mono"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
+        {loading ? (
+          <>
+            <ProjectSkeleton />
+            <SectionLoadingHint waking={waking} message="Gathering the latest project highlights…" />
+          </>
+        ) : error ? (
+          <>
+            <SectionErrorState section="projects" onRetry={onRetry} />
+            <ProjectStats projects={null} />
+          </>
+        ) : (
+          <PortfolioShowcase projects={projects} onProjectClick={onPortfolioClick} />
+        )}
       </motion.div>
     </section>
   )

@@ -4,9 +4,13 @@ import { motion, AnimatePresence } from "framer-motion"
 import { X, MessageCircle } from "lucide-react"
 import { TerminalCard } from "@/components/bento/terminal-card"
 import { useChat } from "@/contexts/chat-context"
+import { usePathname } from "next/navigation"
 
 export function FloatingChatButton() {
   const { isOpen, openChat, closeChat, initialMessage } = useChat()
+  const pathname = usePathname()
+
+  if (pathname === "/") return null
 
   return (
     <>

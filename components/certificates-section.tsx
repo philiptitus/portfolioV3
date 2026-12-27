@@ -1,55 +1,16 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
-import { motion, useInView } from "framer-motion"
+import { motion } from "framer-motion"
 import { CertificatesGrid } from "@/components/certificates-grid"
+import { SectionErrorState, SectionLoadingHint } from "@/components/home-section-state"
 import { Certificate } from "@/store/types"
 
 const ease = [0.22, 1, 0.36, 1] as const
 
-/* ── scramble text reveal ── */
-function ScrambleText({ text, className }: { text: string; className?: string }) {
-  const [display, setDisplay] = useState(text)
-  const ref = useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { once: true, margin: "-50px" })
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_./:"
-
-  useEffect(() => {
-    if (!inView) return
-    let iteration = 0
-    const interval = setInterval(() => {
-      setDisplay(
-        text
-          .split("")
-          .map((char, i) => {
-            if (char === " ") return " "
-            if (i < iteration) return text[i]
-            return chars[Math.floor(Math.random() * chars.length)]
-          })
-          .join("")
-      )
-      iteration += 0.5
-      if (iteration >= text.length) {
-        setDisplay(text)
-        clearInterval(interval)
-      }
-    }, 30)
-    return () => clearInterval(interval)
-  }, [inView, text])
-
-  return (
-    <span ref={ref} className={className}>
-      {display}
-    </span>
-  )
-}
-
-/* ── blinking cursor ── */
 function BlinkDot() {
   return <span className="inline-block h-2 w-2 bg-[#ea580c] animate-blink" />
 }
 
-/* ── stat block ── */
 function StatBlock({ label, value, index }: { label: string; value: string; index: number }) {
   return (
     <motion.div
@@ -62,48 +23,62 @@ function StatBlock({ label, value, index }: { label: string; value: string; inde
       <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground font-mono">
         {label}
       </span>
-      <span className="text-xl lg:text-2xl font-mono font-bold tracking-tight">
-        <ScrambleText text={value} />
-      </span>
+      <span className="text-xl lg:text-2xl font-mono font-bold tracking-tight">{value}</span>
     </motion.div>
   )
 }
 
-/* ── main certificates section ── */
 interface CertificatesSectionProps {
   certificates: Certificate[]
-  projectCount: number
+  projectCount: number | null
+  loading: boolean
+  error: boolean
+  waking: boolean
+  onRetry: () => void
 }
 
-export function CertificatesSection({ certificates, projectCount }: CertificatesSectionProps) {
+function CertificateSkeleton() {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+      {Array.from({ length: 5 }).map((_, index) => (
+        <div key={index} className="h-56 animate-pulse border-2 border-foreground bg-foreground/5" />
+      ))}
+    </div>
+  )
+}
+
+export function CertificatesSection({
+  certificates,
+  projectCount,
+  loading,
+  error,
+  waking,
+  onRetry,
+}: CertificatesSectionProps) {
   const stats = [
-    { label: "PROJECTS_COMPLETED", value: String(projectCount) },
-    { label: "CERTIFICATIONS", value: String(certificates.length) },
+    { label: "PROJECTS_COMPLETED", value: projectCount === null ? "—" : String(projectCount) },
+    { label: "CERTIFICATIONS", value: loading || error ? "—" : String(certificates.length) },
     { label: "GITHUB_CONTRIBUTIONS", value: "2400+" },
     { label: "EXPERIENCE", value: "5+ YRS" },
   ]
 
   return (
-    <section className="w-full px-6 py-20 lg:px-12">
-      {/* Section label */}
+    <section id="certifications" className="w-full px-6 py-20 lg:px-12">
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.5, ease }}
-        className="flex items-center gap-4 mb-8"
+        className="mb-8 flex items-center gap-4"
       >
         <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground font-mono">
-          {"// SECTION: CREDENTIALS"}
+          {"// SECTION: CERTIFICATIONS"}
         </span>
         <div className="flex-1 border-t border-border" />
         <BlinkDot />
-        <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground font-mono">
-          005
-        </span>
+        <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground font-mono">05</span>
       </motion.div>
 
-      {/* Certificates Section */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -111,37 +86,39 @@ export function CertificatesSection({ certificates, projectCount }: Certificates
         transition={{ duration: 0.6, ease }}
         className="border-2 border-foreground p-6 lg:p-8"
       >
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-30px" }}
-          transition={{ duration: 0.5, ease }}
-          className="mb-8"
-        >
+        <div className="mb-8">
           <h2 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight uppercase text-balance">
-            Professional
-            <br />
-            <span className="text-[#ea580c]">Certifications</span>
+            Professional<br /><span className="text-[#ea580c]">Certifications</span>
           </h2>
-          <p className="text-xs lg:text-sm font-mono text-muted-foreground mt-3 max-w-md">
-            Industry-recognized credentials demonstrating expertise in cloud platforms, AI/ML, and infrastructure. Continuously learning and staying current with emerging technologies.
+          <p className="mt-3 max-w-md text-xs lg:text-sm font-mono text-muted-foreground">
+            Industry-recognized credentials across cloud platforms, AI/ML, and infrastructure.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Certificates Grid */}
-        <CertificatesGrid certificates={certificates} />
+        {loading ? (
+          <>
+            <CertificateSkeleton />
+            <SectionLoadingHint waking={waking} message="Lining up Philip’s certifications…" />
+          </>
+        ) : error ? (
+          <SectionErrorState section="certifications" onRetry={onRetry} />
+        ) : certificates.length ? (
+          <CertificatesGrid certificates={certificates} />
+        ) : (
+          <p className="border border-foreground/30 p-5 text-sm font-mono text-muted-foreground">
+            Certifications are being updated.
+          </p>
+        )}
 
-        {/* Stats */}
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.4, duration: 0.5, ease }}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-8 border-t-2 border-foreground"
+          className="mt-8 grid grid-cols-2 gap-4 border-t-2 border-foreground pt-8 lg:grid-cols-4"
         >
-          {stats.map((stat, i) => (
-            <StatBlock key={stat.label} {...stat} index={i} />
+          {stats.map((stat, index) => (
+            <StatBlock key={stat.label} {...stat} index={index} />
           ))}
         </motion.div>
       </motion.div>
