@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 // Django backend URL
 const BACKEND_URL = process.env.BACKEND_URL!;
+const BACKEND_REQUEST_TIMEOUT_MS = 70_000;
 
 // Proxy all requests to Django backend
 export async function GET(
@@ -19,6 +20,7 @@ export async function GET(
       headers: {
         'Content-Type': 'application/json',
       },
+      signal: AbortSignal.timeout(BACKEND_REQUEST_TIMEOUT_MS),
       cache: 'no-store',
     });
 
@@ -49,6 +51,7 @@ export async function POST(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(BACKEND_REQUEST_TIMEOUT_MS),
     });
 
     const data = await response.json();
@@ -78,6 +81,7 @@ export async function PUT(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(BACKEND_REQUEST_TIMEOUT_MS),
     });
 
     const data = await response.json();
@@ -105,6 +109,7 @@ export async function DELETE(
       headers: {
         'Content-Type': 'application/json',
       },
+      signal: AbortSignal.timeout(BACKEND_REQUEST_TIMEOUT_MS),
     });
 
     if (response.status === 204) {

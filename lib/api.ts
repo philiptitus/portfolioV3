@@ -3,6 +3,7 @@ import axios from 'axios';
 // Use relative /api path - Next.js rewrites will proxy to the actual backend
 const api = axios.create({
   baseURL: '/api',
+  timeout: 70_000,
   headers: {
     'Content-Type': 'application/json',
   },

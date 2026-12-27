@@ -7,15 +7,28 @@ import { FeatureGrid } from "@/components/feature-grid"
 import { CertificatesSection } from "@/components/certificates-section"
 import { BlogsSection } from "@/components/blogs-section"
 import { ExperienceSection } from "@/components/experience-section"
-import { GlitchMarquee } from "@/components/glitch-marquee"
+import { TechStackSection } from "@/components/tech-stack-section"
+import { ContactSection } from "@/components/contact-section"
 import { Footer } from "@/components/footer"
 import { SlideOver } from "@/components/slide-over"
 import { ExperienceDetail } from "@/components/details/experience-detail"
 import { PortfolioDetail } from "@/components/details/portfolio-detail"
 import { BlogDetail } from "@/components/details/blog-detail"
-import { Blog, DashboardData, Job, Portfolio } from "@/store/types"
+import { API_ENDPOINTS } from "@/store/constants"
+import { useHomeSection } from "@/hooks/use-home-section"
+import { Blog, Certificate, Job, Portfolio } from "@/store/types"
 
-export default function HomeClient({ initialData }: { initialData: DashboardData }) {
+export default function HomeClient() {
+  const projects = useHomeSection<Portfolio>(API_ENDPOINTS.PORTFOLIOS)
+  const experience = useHomeSection<Job>(API_ENDPOINTS.JOBS)
+  const certificates = useHomeSection<Certificate>(API_ENDPOINTS.CERTIFICATES)
+  const blogs = useHomeSection<Blog>(API_ENDPOINTS.BLOGS)
+
+  const homepageProjects = projects.data?.slice(0, 5) ?? []
+  const homepageExperience = experience.data?.slice(0, 5) ?? []
+  const homepageCertificates = certificates.data?.slice(0, 5) ?? []
+  const homepageBlogs = blogs.data?.slice(0, 5) ?? []
+
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null)
   const [selectedProjectSlug, setSelectedProjectSlug] = useState<string | null>(null)
   const [selectedBlogSlug, setSelectedBlogSlug] = useState<string | null>(null)
@@ -44,16 +57,39 @@ export default function HomeClient({ initialData }: { initialData: DashboardData
       <main>
         <HeroSection />
         <FeatureGrid
-          projects={initialData.portfolio}
+          projects={homepageProjects}
+          loading={projects.loading}
+          error={projects.error}
+          waking={projects.waking}
+          onRetry={projects.retry}
           onPortfolioClick={handleOpenProjectDetail}
         />
-        <CertificatesSection
-          certificates={initialData.certificates}
-          projectCount={initialData.portfolio.length}
+        <ExperienceSection
+          jobs={homepageExperience}
+          loading={experience.loading}
+          error={experience.error}
+          waking={experience.waking}
+          onRetry={experience.retry}
+          onJobClick={handleOpenJobDetail}
         />
-        <ExperienceSection jobs={initialData.jobs} onJobClick={handleOpenJobDetail} />
-        <GlitchMarquee skills={initialData.skills.filter(skill => skill.is_key_skill)} />
-        <BlogsSection blogs={initialData.blogs} onBlogClick={handleOpenBlogDetail} />
+        <TechStackSection />
+        <CertificatesSection
+          certificates={homepageCertificates}
+          projectCount={projects.data === null ? null : homepageProjects.length}
+          loading={certificates.loading}
+          error={certificates.error}
+          waking={certificates.waking}
+          onRetry={certificates.retry}
+        />
+        <BlogsSection
+          blogs={homepageBlogs}
+          loading={blogs.loading}
+          error={blogs.error}
+          waking={blogs.waking}
+          onRetry={blogs.retry}
+          onBlogClick={handleOpenBlogDetail}
+        />
+        <ContactSection />
       </main>
       <Footer />
 

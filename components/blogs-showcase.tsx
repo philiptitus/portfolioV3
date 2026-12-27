@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { motion } from "framer-motion"
 import { Blog } from "@/store/types"
 import Image from "next/image"
@@ -12,25 +13,36 @@ interface BlogsShowcaseProps {
   onBlogClick?: (blog: Blog) => void
 }
 
+function BlogThumbnail({ src, alt }: { src: string | null; alt: string }) {
+  const [failed, setFailed] = useState(!src)
+
+  if (failed || !src) {
+    return (
+      <div className="flex h-40 items-center justify-center border-b-2 border-foreground bg-foreground/5">
+        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          Philip Titus // Field Notes
+        </span>
+      </div>
+    )
+  }
+
+  return (
+    <div className="relative h-40 w-full overflow-hidden border-b-2 border-foreground bg-foreground/10">
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        onError={() => setFailed(true)}
+        className="object-cover"
+        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+      />
+    </div>
+  )
+}
+
 export function BlogsShowcase({ blogs, onBlogClick }: BlogsShowcaseProps) {
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-30px" }}
-        transition={{ duration: 0.5, ease }}
-        className="mb-8"
-      >
-        <h3 className="text-xl lg:text-2xl font-mono font-bold uppercase tracking-tight text-balance mb-2">
-          Latest <span className="text-[#ea580c]">Articles & Insights</span>
-        </h3>
-        <p className="text-xs lg:text-sm font-mono text-muted-foreground">
-          Technical writing on cloud infrastructure, AI/ML, and web development.
-        </p>
-      </motion.div>
-
       {/* Blog Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {blogs.map((blog, i) => (
@@ -44,17 +56,7 @@ export function BlogsShowcase({ blogs, onBlogClick }: BlogsShowcaseProps) {
             className="flex flex-col border-2 border-foreground overflow-hidden hover:bg-foreground/5 transition-colors duration-200 h-full cursor-pointer hover:border-[#ea580c]"
           >
             {/* Image */}
-            {(blog.image_url || blog.png_url) && (
-              <div className="relative w-full h-40 bg-foreground/10 border-b-2 border-foreground overflow-hidden">
-                <Image
-                  src={blog.image_url || blog.png_url || ""}
-                  alt={blog.name}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                />
-              </div>
-            )}
+            <BlogThumbnail src={blog.image_url || blog.png_url} alt={blog.name} />
 
             {/* Content */}
             <div className="flex flex-col flex-1 p-4 lg:p-5 space-y-3">

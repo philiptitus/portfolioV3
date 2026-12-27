@@ -4,7 +4,7 @@ import { motion } from "framer-motion"
 import { Portfolio } from "@/store/types"
 import Image from "next/image"
 
-const ease = [0.22, 1, 0.36, 1]
+const ease = [0.22, 1, 0.36, 1] as const
 
 interface PortfolioShowcaseProps {
   projects: Portfolio[]
@@ -45,7 +45,7 @@ export function PortfolioShowcase({ projects, onProjectClick }: PortfolioShowcas
                   className="object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               )}
-              <div className="absolute inset-0 bg-black/50 group-hover:bg-black/60 transition-colors duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 transition-opacity duration-300 group-hover:opacity-90" />
               <div className="absolute inset-0 flex flex-col justify-between p-4">
                 <div className="flex items-start justify-between">
                   <span className="text-[10px] tracking-[0.2em] uppercase text-white/70 font-mono bg-black/40 px-2 py-1">
@@ -87,7 +87,7 @@ export function PortfolioShowcase({ projects, onProjectClick }: PortfolioShowcas
               transition={{ duration: 0.5, delay: (idx + 2) * 0.1, ease }}
               className="group cursor-pointer"
             >
-              <div className="relative h-40 overflow-hidden border-2 border-foreground bg-background">
+              <div className="relative h-64 overflow-hidden border-2 border-foreground bg-background">
                 {project.image_url && (
                   <Image
                     src={project.image_url}
@@ -96,7 +96,7 @@ export function PortfolioShowcase({ projects, onProjectClick }: PortfolioShowcas
                     className="object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 )}
-                <div className="absolute inset-0 bg-black/50 group-hover:bg-black/60 transition-colors duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 transition-opacity duration-300 group-hover:opacity-90" />
                 <div className="absolute inset-0 flex flex-col justify-end p-3">
                   <p className="text-white font-mono text-sm font-bold">{project.name}</p>
                   <p className="text-[10px] text-white/60 mt-1">{project.core_skill}</p>

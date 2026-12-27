@@ -3,20 +3,43 @@
 import { motion } from "framer-motion"
 import { Job } from "@/store/types"
 import { ExternalLink, Briefcase } from "lucide-react"
+import { SectionErrorState, SectionLoadingHint } from "@/components/home-section-state"
 
 const ease = [0.22, 1, 0.36, 1] as const
 
 interface ExperienceSectionProps {
   jobs: Job[]
+  loading: boolean
+  error: boolean
+  waking: boolean
+  onRetry: () => void
   onJobClick?: (job: Job) => void
 }
 
-export function ExperienceSection({ jobs, onJobClick }: ExperienceSectionProps) {
+function ExperienceSkeleton() {
+  return (
+    <div className="space-y-4" aria-hidden="true">
+      <div className="h-32 animate-pulse border-2 border-foreground bg-foreground/5" />
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div key={index} className="h-20 animate-pulse border border-foreground/40 bg-foreground/5" />
+      ))}
+    </div>
+  )
+}
+
+export function ExperienceSection({
+  jobs,
+  loading,
+  error,
+  waking,
+  onRetry,
+  onJobClick,
+}: ExperienceSectionProps) {
   const currentJob = jobs.find((j) => j.is_current)
   const pastJobs = jobs.filter((j) => !j.is_current)
 
   return (
-    <section className="w-full px-6 py-20 lg:px-12">
+    <section id="experience" className="w-full px-6 py-20 lg:px-12">
       {/* Section label */}
       <motion.div
         initial={{ opacity: 0, x: -20 }}
@@ -30,7 +53,7 @@ export function ExperienceSection({ jobs, onJobClick }: ExperienceSectionProps) 
         </span>
         <div className="flex-1 border-t border-border" />
         <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground font-mono">
-          007
+          03
         </span>
       </motion.div>
 
@@ -51,6 +74,18 @@ export function ExperienceSection({ jobs, onJobClick }: ExperienceSectionProps) 
         </p>
       </motion.div>
 
+      {loading ? (
+        <>
+          <ExperienceSkeleton />
+          <SectionLoadingHint waking={waking} message="Gathering the latest experience details…" />
+        </>
+      ) : error ? (
+        <SectionErrorState section="experience" onRetry={onRetry} />
+      ) : jobs.length === 0 ? (
+        <p className="border border-foreground/30 p-5 text-sm font-mono text-muted-foreground">
+          Experience details are being updated.
+        </p>
+      ) : (
       <div className="space-y-4">
         {/* Current Job - Featured */}
         {currentJob && (
@@ -139,6 +174,7 @@ export function ExperienceSection({ jobs, onJobClick }: ExperienceSectionProps) 
           </motion.div>
         )}
       </div>
+      )}
     </section>
   )
 }
