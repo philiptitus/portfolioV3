@@ -3,18 +3,19 @@
 import { useEffect, useState } from "react"
 import axios from "axios"
 import api from "@/lib/api"
-import type { ApiResponse } from "@/store/types"
+import { API_ENDPOINTS } from "@/store/constants"
+import type { DashboardData } from "@/store/types"
 
-interface HomeSectionState<T> {
-  data: T[] | null
+interface HomeDashboardState {
+  data: DashboardData | null
   loading: boolean
   error: boolean
   waking: boolean
   retry: () => void
 }
 
-export function useHomeSection<T>(endpoint: string): HomeSectionState<T> {
-  const [data, setData] = useState<T[] | null>(null)
+export function useHomeDashboard(): HomeDashboardState {
+  const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [waking, setWaking] = useState(false)
@@ -31,9 +32,11 @@ export function useHomeSection<T>(endpoint: string): HomeSectionState<T> {
     setError(false)
     setWaking(false)
 
-    api.get<ApiResponse<T>>(endpoint, { signal: controller.signal })
+    api.get<DashboardData>(API_ENDPOINTS.DASHBOARD, {
+      signal: controller.signal,
+    })
       .then(({ data: response }) => {
-        if (active) setData(response.results ?? [])
+        if (active) setData(response)
       })
       .catch((requestError: unknown) => {
         if (active && !axios.isCancel(requestError)) {
@@ -54,7 +57,7 @@ export function useHomeSection<T>(endpoint: string): HomeSectionState<T> {
       window.clearTimeout(wakeTimer)
       controller.abort()
     }
-  }, [endpoint, attempt])
+  }, [attempt])
 
   return {
     data,
