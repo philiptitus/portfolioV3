@@ -14,20 +14,15 @@ import { SlideOver } from "@/components/slide-over"
 import { ExperienceDetail } from "@/components/details/experience-detail"
 import { PortfolioDetail } from "@/components/details/portfolio-detail"
 import { BlogDetail } from "@/components/details/blog-detail"
-import { API_ENDPOINTS } from "@/store/constants"
-import { useHomeSection } from "@/hooks/use-home-section"
+import { useHomeDashboard } from "@/hooks/use-home-dashboard"
 import { Blog, Certificate, Job, Portfolio } from "@/store/types"
 
 export default function HomeClient() {
-  const projects = useHomeSection<Portfolio>(API_ENDPOINTS.PORTFOLIOS)
-  const experience = useHomeSection<Job>(API_ENDPOINTS.JOBS)
-  const certificates = useHomeSection<Certificate>(API_ENDPOINTS.CERTIFICATES)
-  const blogs = useHomeSection<Blog>(API_ENDPOINTS.BLOGS)
-
-  const homepageProjects = projects.data?.slice(0, 5) ?? []
-  const homepageExperience = experience.data?.slice(0, 5) ?? []
-  const homepageCertificates = certificates.data?.slice(0, 5) ?? []
-  const homepageBlogs = blogs.data?.slice(0, 5) ?? []
+  const dashboard = useHomeDashboard()
+  const homepageProjects = dashboard.data?.portfolio.slice(0, 5) ?? []
+  const homepageExperience = dashboard.data?.jobs.slice(0, 5) ?? []
+  const homepageCertificates = dashboard.data?.certificates.slice(0, 5) ?? []
+  const homepageBlogs = dashboard.data?.blogs.slice(0, 5) ?? []
 
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null)
   const [selectedProjectSlug, setSelectedProjectSlug] = useState<string | null>(null)
@@ -58,35 +53,35 @@ export default function HomeClient() {
         <HeroSection />
         <FeatureGrid
           projects={homepageProjects}
-          loading={projects.loading}
-          error={projects.error}
-          waking={projects.waking}
-          onRetry={projects.retry}
+          loading={dashboard.loading}
+          error={dashboard.error}
+          waking={dashboard.waking}
+          onRetry={dashboard.retry}
           onPortfolioClick={handleOpenProjectDetail}
         />
         <ExperienceSection
           jobs={homepageExperience}
-          loading={experience.loading}
-          error={experience.error}
-          waking={experience.waking}
-          onRetry={experience.retry}
+          loading={dashboard.loading}
+          error={dashboard.error}
+          waking={dashboard.waking}
+          onRetry={dashboard.retry}
           onJobClick={handleOpenJobDetail}
         />
         <TechStackSection />
         <CertificatesSection
           certificates={homepageCertificates}
-          projectCount={projects.data === null ? null : homepageProjects.length}
-          loading={certificates.loading}
-          error={certificates.error}
-          waking={certificates.waking}
-          onRetry={certificates.retry}
+          projectCount={dashboard.data === null ? null : homepageProjects.length}
+          loading={dashboard.loading}
+          error={dashboard.error}
+          waking={dashboard.waking}
+          onRetry={dashboard.retry}
         />
         <BlogsSection
           blogs={homepageBlogs}
-          loading={blogs.loading}
-          error={blogs.error}
-          waking={blogs.waking}
-          onRetry={blogs.retry}
+          loading={dashboard.loading}
+          error={dashboard.error}
+          waking={dashboard.waking}
+          onRetry={dashboard.retry}
           onBlogClick={handleOpenBlogDetail}
         />
         <ContactSection />
